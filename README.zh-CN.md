@@ -61,6 +61,8 @@ python3 scripts/render_report.py \
 
 - **在线网页交互式演示（免安装直接看效果）**：https://yangtzehina.github.io/game-analytics-master/
 
+[![在线交互式报告演示](docs/preview.png)](https://yangtzehina.github.io/game-analytics-master/)
+
 仓库内置了基于真实数据分析流程脱敏的 [`examples/gravity-racer/`](examples/gravity-racer/README.md) 完整示例（含配置、静态快照与四级证据诊断 JSON），无需配置 API Key 即可直接本地渲染体验双形态报告：
 
 ```bash
