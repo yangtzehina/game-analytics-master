@@ -220,7 +220,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
     { label: "双源次日留存 (D1)", val: ttRet ? `${ttRet.d1_pct}%` : (tbRet ? `${tbRet.d1_pct}%` : "-"), sub: `TapTap ${retBaseTxt} ｜ TapDB ${tbRet ? tbRet.date + " " + tbRet.d1_pct + "%" : "-"}${retScopeTxt}` },
     { label: "小游戏启动率", val: latestConv ? `${latestConv.values.mini_app_start_rate}%` : "-", sub: `区间平均启动率: ${convSummary.mini_app_start_rate ?? "-"}%` },
     { label: `加载中位数 (${loadEv})`, val: loadMedMs != null ? `${(safeNum(loadMedMs) / 1000).toFixed(1)}s` : "-", sub: loadAvgMs != null ? `均值 ${(safeNum(loadAvgMs) / 1000).toFixed(1)}s ｜ 最快 ${((safeNum(loadMinMs)) / 1000).toFixed(1)}s` : "无数据" },
-    { label: cv.session_label || "TapTap 日均游戏时长", val: `${durSummary.spend_duration_min_avg ?? "-"} 分钟`, sub: sessDur.median != null ? `TapDB ${sessEv} 中位数 ${Math.round(safeNum(sessDur.median))}${sessDur.unit || "s"}` : "无数据" },
+    { label: "TapTap 日均游戏时长", val: `${durSummary.spend_duration_min_avg ?? "-"} 分钟`, sub: sessDur.median != null ? `${cv.session_label || ("TapDB " + sessEv)} 中位数 ${Math.round(safeNum(sessDur.median))}${sessDur.unit || "s"}` : "无数据" },
     { label: "TapDB 埋点入库", val: `${bury.totalStore ?? "-"} / ${bury.totalReceive ?? "-"}`, sub: `失败 ${bury.totalStoreFail ?? 0} ｜ 异常 ${bury.totalStoreMistake ?? 0}` }
   ];
   document.getElementById("kpi-grid").innerHTML = kpis.map(k =>
@@ -626,7 +626,7 @@ ARTIFACT_TEMPLATE = r"""<!DOCTYPE html>
       { label: "双源次留 (D1)", val: ttRet ? `${ttRet.d1_pct}%` : (tbRet ? `${tbRet.d1_pct}%` : "-"), sub: `TapTap ${retBaseTxt} · TapDB ${tbRet ? tbRet.d1_pct + "%" : "-"}` },
       { label: "小游戏启动率", val: latestConv ? `${latestConv.values.mini_app_start_rate}%` : "-", sub: `区间均值 ${convSummary.mini_app_start_rate ?? "-"}%` },
       { label: `加载中位数 (${loadEv})`, val: loadMedMs != null ? `${(safeNum(loadMedMs) / 1000).toFixed(1)}s` : "-", sub: loadAvgMs != null ? `均值 ${(safeNum(loadAvgMs) / 1000).toFixed(1)}s · 最快 ${((safeNum(loadMinMs)) / 1000).toFixed(1)}s` : "无数据" },
-      { label: cv.session_label || "TapTap 日均游戏时长", val: `${durSummary.spend_duration_min_avg ?? "-"} 分钟`, sub: sessDur.median != null ? `${sessEv} 中位 ${Math.round(safeNum(sessDur.median))}${sessDur.unit || "s"}` : "无数据" },
+      { label: "TapTap 日均游戏时长", val: `${durSummary.spend_duration_min_avg ?? "-"} 分钟`, sub: sessDur.median != null ? `${cv.session_label || sessEv} 中位 ${Math.round(safeNum(sessDur.median))}${sessDur.unit || "s"}` : "无数据" },
       { label: "TapDB 入库", val: `${bury.totalStore ?? "-"} / ${bury.totalReceive ?? "-"}`, sub: `失败 ${bury.totalStoreFail ?? 0} · 异常 ${bury.totalStoreMistake ?? 0}` }
     ];
     document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
