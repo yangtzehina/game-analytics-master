@@ -1,5 +1,7 @@
 # 失重赛车（Gravity Racer）脱敏完整示例
 
+> **在线交互式网页演示（Live Demo）**：https://yangtzehina.github.io/game-analytics-master/
+
 本目录提供一套基于《失重赛车：都市超跑自由驾驶》脱敏后的完整示例文件，便于直接体验交互式 HTML 报告渲染效果，并对照配置自己的游戏。
 
 > 所有真实 `project_id`、`client_id`、`dev_id`、`app_id`、本地仓库路径、真实 `build_id`、玩家账号/设备型号及原文链接均已清零或脱敏。

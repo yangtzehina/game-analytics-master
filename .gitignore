@@ -46,4 +46,5 @@ alert-state.json
 *-diagnosis.json
 *-alert-state.json
 *.html
+!/docs/index.html
 *.htm

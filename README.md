@@ -1,4 +1,4 @@
-[简体中文](README.zh-CN.md) | English
+[简体中文](README.zh-CN.md) | English | [Live Demo](https://yangtzehina.github.io/game-analytics-master/)
 
 # Game Analytics Master
 
@@ -57,6 +57,8 @@ python3 scripts/render_report.py \
 ```
 
 ## Sanitized Example (`examples/gravity-racer/`)
+
+- **Live Interactive Demo (GitHub Pages)**: https://yangtzehina.github.io/game-analytics-master/
 
 Try rendering interactive reports immediately without API keys using the sanitized **Gravity Racer** demo bundle in [`examples/gravity-racer/`](examples/gravity-racer/README.md):
 
