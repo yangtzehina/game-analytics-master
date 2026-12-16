@@ -57,6 +57,18 @@ python3 scripts/render_report.py \
   --out ~/.local/share/game-analytics-master/<game-slug>/<game-slug>-YYYY-MM-DD.html
 ```
 
+## 完整脱敏示例（失重赛车）
+
+仓库内置了基于真实数据分析流程脱敏的 [`examples/gravity-racer/`](examples/gravity-racer/README.md) 完整示例（含配置、静态快照与四级证据诊断 JSON），无需配置 API Key 即可直接本地渲染体验双形态报告：
+
+```bash
+python3 scripts/render_report.py \
+  --snapshot examples/gravity-racer/snapshot.example.json \
+  --diagnosis examples/gravity-racer/diagnosis.example.json \
+  --format offline \
+  --out /tmp/gravity-racer-demo-offline.html
+```
+
 ## 安全与隐私约定
 
 - 所有私有游戏配置（`/configs/*` 除 `game.template.json` 外）、密钥文件（`.env` / `env` / `*.key`）、运行日志、快照、状态文件与生成的 HTML 报告均默认被 `.gitignore` 忽略，不会随代码提交。

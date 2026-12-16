@@ -56,6 +56,18 @@ python3 scripts/render_report.py \
   --out ~/.local/share/game-analytics-master/<game-slug>/<game-slug>-YYYY-MM-DD.html
 ```
 
+## Sanitized Example (`examples/gravity-racer/`)
+
+Try rendering interactive reports immediately without API keys using the sanitized **Gravity Racer** demo bundle in [`examples/gravity-racer/`](examples/gravity-racer/README.md):
+
+```bash
+python3 scripts/render_report.py \
+  --snapshot examples/gravity-racer/snapshot.example.json \
+  --diagnosis examples/gravity-racer/diagnosis.example.json \
+  --format offline \
+  --out /tmp/gravity-racer-demo-offline.html
+```
+
 ## Tests
 
 ```bash

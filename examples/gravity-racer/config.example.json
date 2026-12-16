@@ -1,0 +1,242 @@
+{
+  "game_name": "失重赛车：都市超跑自由驾驶 (Demo)",
+  "slug": "gravity-racer",
+  "timezone": "Asia/Shanghai",
+  "output_dir": "~/.local/share/game-analytics-master/gravity-racer",
+  "keep_last_n": 30,
+  "code_repo": {
+    "path": "/path/to/your-game-repo",
+    "ref": "origin/main"
+  },
+  "code_refs": [
+    "client/game/defs.ts",
+    "client/scenes/analytics.ts",
+    "client/scenes/drive/lobby.ts",
+    "client/scenes/drive/rides.ts",
+    "client/scenes/drive/garage.ts",
+    "client/scenes/drive/index.ts",
+    "rules/ChallengeSystem.cs"
+  ],
+  "metrics": {
+    "load": {
+      "event": "load_done",
+      "prop": "ms",
+      "unit": "ms",
+      "label": "标题页加载"
+    },
+    "session": {
+      "event": "session",
+      "prop": "sec",
+      "unit": "s",
+      "label": "切到后台会话"
+    },
+    "build_dimension": "build_id"
+  },
+  "notify": {
+    "webhook_url": "",
+    "grok_bot_target": ""
+  },
+  "tapdb": {
+    "region": "cn",
+    "project_id": 0,
+    "client_id": "",
+    "tracking_start_date": "2026-12-15",
+    "custom_events": [
+      "launch",
+      "load_done",
+      "load_quit",
+      "depart",
+      "tut_start",
+      "tut_seg",
+      "tut_skip",
+      "tut_end",
+      "tut_grad",
+      "ride",
+      "race_done",
+      "drop_done",
+      "drop_fail",
+      "buy",
+      "ad",
+      "session"
+    ],
+    "funnel_events": [
+      "launch",
+      "load_done",
+      "ride",
+      "buy"
+    ],
+    "sub_funnels": [
+      {
+        "id": "tutorial",
+        "title": "驾校完成漏斗",
+        "events": [
+          "tut_start",
+          "tut_grad"
+        ]
+      }
+    ],
+    "funnel_window_days": 1,
+    "segment_analysis": {
+      "title": "空中驾校逐场通过 vs 跳过",
+      "pass_event": "tut_seg",
+      "skip_event": "tut_skip",
+      "dim_prop": "seg",
+      "skip_reason_prop": "skip_by",
+      "end_event": "tut_end",
+      "end_reason_prop": "how"
+    },
+    "mode_fail_analysis": {
+      "title": "空投竞速",
+      "done_event": "drop_done",
+      "fail_event": "drop_fail",
+      "reason_prop": "how"
+    },
+    "milestone_analysis": {
+      "event": "ride",
+      "prop": "rides",
+      "label_prefix": "送单:"
+    },
+    "economy_analysis": {
+      "event": "buy",
+      "prop": "kind",
+      "label_prefix": "购买:"
+    },
+    "ad_analysis": {
+      "event": "ad",
+      "prop": "ad_slot"
+    },
+    "duration_metrics": [
+      {
+        "event": "load_done",
+        "prop": "ms",
+        "label": "标题页加载"
+      },
+      {
+        "event": "tut_grad",
+        "prop": "ms",
+        "label": "驾校毕业"
+      },
+      {
+        "event": "session",
+        "prop": "sec",
+        "label": "单局会话"
+      }
+    ],
+    "build_compare_events": [
+      "launch",
+      "load_done",
+      "depart",
+      "tut_grad",
+      "ride",
+      "buy"
+    ],
+    "labels": {
+      "events": {
+        "launch": "打开游戏",
+        "load_done": "标题页读好",
+        "load_quit": "未读好切走",
+        "depart": "点击出车",
+        "tut_start": "空中驾校开始",
+        "tut_seg": "驾校完成一场",
+        "tut_skip": "驾校跳过一场",
+        "tut_end": "驾校提前结束",
+        "tut_grad": "驾校毕业",
+        "ride": "送单里程碑",
+        "race_done": "每日竞速完成",
+        "drop_done": "空投竞速完成",
+        "drop_fail": "空投竞速失败",
+        "buy": "车库购买",
+        "ad": "激励视频",
+        "session": "切到后台"
+      },
+      "segment_dim": {
+        "0": "0 油门",
+        "1": "1 喷气",
+        "2": "2 上墙",
+        "3": "3 跳",
+        "4": "4 侧滚",
+        "5": "5 翻墙",
+        "6": "6 转向(圆盘)",
+        "7": "7 换道(自动)",
+        "8": "8 上墙(自动)"
+      },
+      "skip_reason": {
+        "1": "没做成自动跳过",
+        "2": "玩家手动跳过"
+      },
+      "end_reason": {
+        "1": "放弃上街",
+        "2": "挪走",
+        "3": "重练完",
+        "4": "跳过教学"
+      },
+      "mode_fail_reason": {
+        "1": "主动退出",
+        "2": "挪走离开",
+        "3": "丢失/超时",
+        "4": "掉落失败"
+      },
+      "economy_kind": {
+        "mod": "外观/部件改装",
+        "perf": "性能升级"
+      }
+    }
+  },
+  "taptap_cli": {
+    "dev_id": 0,
+    "app_id": 0,
+    "reviews_page_size": 20
+  },
+  "rules": {
+    "today_checkpoints": [
+      {
+        "hour": 12,
+        "metric": "launch",
+        "min_count": 40,
+        "label": "午间打开游戏下限"
+      },
+      {
+        "hour": 18,
+        "metric": "launch",
+        "min_count": 100,
+        "label": "晚间打开游戏下限"
+      },
+      {
+        "hour": 22,
+        "metric": "launch",
+        "min_count": 130,
+        "label": "全天打开游戏下限"
+      }
+    ],
+    "hourly_drop_metric": "launch",
+    "today_login_drop_vs_7d_pct": 50.0,
+    "today_login_drop_min_hour": 14,
+    "today_login_drop_min_prior_days": 2,
+    "today_login_drop_min_baseline": 20,
+    "store_fail_max": 0,
+    "d1_retention_min_pct": 5.0,
+    "d1_retention_drop_vs_7d_pct": 30.0,
+    "retention_drop_min_baseline_days": 2,
+    "retention_min_new_devices": 30,
+    "start_rate_min_pct": 85.0,
+    "start_rate_min_devices": 30,
+    "brutal_segment_pass_rate_min_pct": 60.0,
+    "brutal_segment_p0_max_pct": 35.0,
+    "brutal_segment_min_sample": 20,
+    "brutal_segment_min_devices": 5,
+    "high_fail_mode_max_pct": 70.0,
+    "high_fail_mode_min_sample": 15,
+    "high_fail_mode_min_devices": 5,
+    "load_median_ms_max": 10000,
+    "load_done_min_sample": 20,
+    "build_regression_pp": 10.0,
+    "build_regression_min_sample": 30,
+    "negative_review_hours": 48,
+    "cooldown_hours_by_severity": {
+      "P0": 6,
+      "P1": 12,
+      "P2": 24
+    },
+    "degradation_retrigger_pct": 20.0
+  }
+}
