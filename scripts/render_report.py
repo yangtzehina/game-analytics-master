@@ -69,7 +69,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
   .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
   .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
   .kpi .k-label { font-size: 12px; color: var(--muted); }
-  .kpi .k-val { font-size: 24px; font-weight: 700; margin: 6px 0 4px; color: #fff; }
+  .kpi .k-val { font-size: 22px; font-weight: 700; margin: 6px 0 4px; color: #fff; white-space: nowrap; }
   .kpi .k-sub { font-size: 12px; color: var(--muted); }
   .alerts-list { display: grid; gap: 10px; }
   .alert-item { background: var(--card); border: 1px solid var(--border); border-left-width: 4px; border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
@@ -100,7 +100,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
   .filter-bar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
   .btn { background: var(--card2); color: var(--muted); border: 1px solid var(--border); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
   .btn.active { color: #fff; border-color: var(--accent); background: rgba(56,189,248,.15); }
-  .review-list { display: grid; gap: 8px; max-height: 440px; overflow-y: auto; }
+  .review-list { display: grid; gap: 8px; min-height: 320px; max-height: 440px; overflow-y: auto; align-content: start; }
   .review-item { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
   .review-head { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 4px; flex-wrap: wrap; }
   .stars { color: #fbbf24; font-weight: 700; }
@@ -126,7 +126,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
     <div class="card"><h3 id="title-funnel">有序主漏斗</h3><div id="chart-funnel" class="chart"></div></div>
     <div class="card" id="card-subfunnels" style="display:none"><h3 id="title-subfunnels">独立子漏斗</h3><div id="chart-subfunnels" class="chart"></div></div>
     <div class="card"><h3 id="title-seg">分段结局通过 vs 跳过</h3><div id="chart-tut" class="chart"></div></div>
-    <div class="card"><h3>近 N 日宏观趋势（完整日 / 已结算次留）</h3><div id="chart-trend" class="chart"></div></div>
+    <div class="card"><h3 id="title-trend">近 N 日宏观趋势（完整日 / 已结算次留）</h3><div id="chart-trend" class="chart"></div></div>
     <div class="card"><h3>玩法失败归因 &amp; 消费 &amp; 里程碑（带单位）</h3><div id="chart-breakdown" class="chart"></div></div>
   </div>
   <div class="section-title">版本对比（按配置版本字段）</div>
@@ -220,7 +220,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
     { label: "双源次日留存 (D1)", val: ttRet ? `${ttRet.d1_pct}%` : (tbRet ? `${tbRet.d1_pct}%` : "-"), sub: `TapTap ${retBaseTxt} ｜ TapDB ${tbRet ? tbRet.date + " " + tbRet.d1_pct + "%" : "-"}${retScopeTxt}` },
     { label: "小游戏启动率", val: latestConv ? `${latestConv.values.mini_app_start_rate}%` : "-", sub: `区间平均启动率: ${convSummary.mini_app_start_rate ?? "-"}%` },
     { label: `加载中位数 (${loadEv})`, val: loadMedMs != null ? `${(safeNum(loadMedMs) / 1000).toFixed(1)}s` : "-", sub: loadAvgMs != null ? `均值 ${(safeNum(loadAvgMs) / 1000).toFixed(1)}s ｜ 最快 ${((safeNum(loadMinMs)) / 1000).toFixed(1)}s` : "无数据" },
-    { label: cv.session_label || "单局 / 会话时长", val: `${durSummary.spend_duration_min_avg ?? "-"} 分钟`, sub: sessDur.median != null ? `TapDB ${sessEv} 中位数 ${Math.round(safeNum(sessDur.median))}${sessDur.unit || "s"}` : "无数据" },
+    { label: cv.session_label || "TapTap 日均游戏时长", val: `${durSummary.spend_duration_min_avg ?? "-"} 分钟`, sub: sessDur.median != null ? `TapDB ${sessEv} 中位数 ${Math.round(safeNum(sessDur.median))}${sessDur.unit || "s"}` : "无数据" },
     { label: "TapDB 埋点入库", val: `${bury.totalStore ?? "-"} / ${bury.totalReceive ?? "-"}`, sub: `失败 ${bury.totalStoreFail ?? 0} ｜ 异常 ${bury.totalStoreMistake ?? 0}` }
   ];
   document.getElementById("kpi-grid").innerHTML = kpis.map(k =>
@@ -257,8 +257,13 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
   }
 
   const funnel = tapdb.funnel || [];
+  const tipPos = (point, params, dom, rect, size) => {
+    const [x, y] = point;
+    const [w, h] = size.contentSize;
+    return [Math.max(8, Math.min(x - w - 16, size.viewSize[0] - w - 8)), Math.max(8, y - h - 16)];
+  };
   mkChart("chart-funnel", {
-    tooltip: { trigger: "axis", formatter: params => {
+    tooltip: { trigger: "axis", confine: true, transitionDuration: 0, position: tipPos, formatter: params => {
       const f = funnel[params[0].dataIndex];
       return `${esc(f.label)} (${esc(f.event)})<br/>设备数: <b>${safeNum(f.devices)}</b><br/>占首步: ${f.pct_of_top != null ? safeNum(f.pct_of_top) + "%" : "-"} (95% CI ${esc(fmtCi(f.ci95_of_top))})<br/>较上一步: ${f.pct_of_prev != null ? safeNum(f.pct_of_prev) + "%" : "-"}`;
     }},
@@ -275,7 +280,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
     document.getElementById("title-subfunnels").textContent = `${sf.title || "独立子漏斗"}（自身 100% 起点）`;
     const sfSteps = sf.steps || [];
     mkChart("chart-subfunnels", {
-      tooltip: { trigger: "axis", formatter: params => {
+      tooltip: { trigger: "axis", confine: true, transitionDuration: 0, position: tipPos, formatter: params => {
         const f = sfSteps[params[0].dataIndex];
         return `${esc(f.label)} (${esc(f.event)})<br/>设备数: <b>${safeNum(f.devices)}</b><br/>占子漏斗首步: ${f.pct_of_top != null ? safeNum(f.pct_of_top) + "%" : "-"} (95% CI ${esc(fmtCi(f.ci95_of_top))})`;
       }},
@@ -289,7 +294,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
   const segs = tapdb.segments || [];
   const segThresh = safeNum(cv.segment_pass_threshold_pct, 60);
   mkChart("chart-tut", {
-    tooltip: { trigger: "axis", formatter: params => {
+    tooltip: { trigger: "axis", confine: true, transitionDuration: 0, position: tipPos, formatter: params => {
       const s = segs[params[0].dataIndex];
       const devTxt = s.devices != null ? ` ｜ 涉设备 ≥${safeNum(s.devices)}` : "";
       return `${esc(s.label)}<br/>完成次数: ${safeNum(s.passed)} ｜ 跳过次数: ${safeNum(s.skipped)}${esc(devTxt)}<br/>结局完成占比: <b>${safeNum(s.pass_rate)}%</b> (参考 CI ${esc(fmtCi(s.ci95))})`;
@@ -301,7 +306,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
     series: [
       { name: "完成次数", type: "bar", stack: "s", data: segs.map(s => safeNum(s.passed)), itemStyle: { color: "#10b981" } },
       { name: "跳过次数", type: "bar", stack: "s", data: segs.map(s => safeNum(s.skipped)), itemStyle: { color: "#ef4444" } },
-      { name: "完成占比%", type: "line", yAxisIndex: 1, data: segs.map(s => s.pass_rate != null ? safeNum(s.pass_rate) : null), itemStyle: { color: "#fbbf24" }, lineStyle: { width: 2.5 }, markLine: { silent: true, lineStyle: { color: "#ef4444", type: "dashed" }, data: [{ yAxis: segThresh }] } }
+      { name: "完成占比%", type: "line", yAxisIndex: 1, data: segs.map(s => s.pass_rate != null ? safeNum(s.pass_rate) : null), itemStyle: { color: "#fbbf24" }, lineStyle: { width: 2.5 }, markLine: { silent: true, symbol: ["none", "none"], label: { position: "insideEndTop", formatter: "警戒线 {c}%", color: "#fca5a5", fontSize: 11 }, lineStyle: { color: "#ef4444", type: "dashed" }, data: [{ yAxis: segThresh }] } }
     ]
   });
 
@@ -310,8 +315,10 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
   const retMap = Object.fromEntries(((metrics.mini_ret || {}).series || []).map(r => [r.timestamp, (r.values || {}).ret_new_active_device_rate_a1d]));
   const convMap = Object.fromEntries(((metrics.mini_conversion || {}).series || []).map(r => [r.timestamp, (r.values || {}).mini_app_start_rate]));
   const dates = devSeries.map(r => r.timestamp);
+  const trendEl = document.getElementById("title-trend");
+  if (trendEl) trendEl.textContent = `近 ${dates.length || "N"} 日宏观趋势（完整日 / 已结算次留）`;
   mkChart("chart-trend", {
-    tooltip: { trigger: "axis" },
+    tooltip: { trigger: "axis", confine: true, transitionDuration: 0 },
     legend: { data: ["活跃设备", "新增设备", "次留%", "启动率%"], textStyle: { color: "#94a3b8" }, top: 0 },
     grid: { left: 45, right: 45, top: 36, bottom: 28 },
     xAxis: { type: "category", data: dates.map(d => String(d).slice(5)), axisLabel: { color: "#cbd5e1" } },
@@ -329,7 +336,7 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
   (tapdb.economy_breakdown || []).forEach(r => bdItems.push({ name: `${cv.economy_prefix || "购买:"}${r.label} (次)`, unit: "次", val: safeNum(r.count), color: "#38bdf8" }));
   (tapdb.milestones || []).forEach(r => bdItems.push({ name: `${cv.milestone_prefix || "里程碑:"}${r.value} (台设备)`, unit: "台设备", val: safeNum(r.devices), color: "#10b981" }));
   mkChart("chart-breakdown", {
-    tooltip: { trigger: "axis", formatter: params => {
+    tooltip: { trigger: "axis", confine: true, transitionDuration: 0, formatter: params => {
       const it = bdItems[params[0].dataIndex];
       return `${esc(it.name)}<br/>数值: <b>${safeNum(it.val)}</b> ${esc(it.unit)}`;
     }},
@@ -383,6 +390,14 @@ OFFLINE_TEMPLATE = r"""<!DOCTYPE html>
   }
 
   const reviews = taptap.reviews || [];
+  const lowCount = reviews.filter(r => safeNum(r.score) <= 2).length;
+  const highCount = reviews.filter(r => safeNum(r.score) >= 4).length;
+  const btnAll = document.querySelector('#review-filters [data-filter="all"]');
+  const btnLow = document.querySelector('#review-filters [data-filter="low"]');
+  const btnHigh = document.querySelector('#review-filters [data-filter="high"]');
+  if (btnAll) btnAll.textContent = `全部 (${reviews.length})`;
+  if (btnLow) btnLow.textContent = `差评 1-2★ (${lowCount})`;
+  if (btnHigh) btnHigh.textContent = `好评 4-5★ (${highCount})`;
   function renderReviews(mode) {
     const list = reviews.filter(r => {
       const s = safeNum(r.score, 0);
@@ -611,7 +626,7 @@ ARTIFACT_TEMPLATE = r"""<!DOCTYPE html>
       { label: "双源次留 (D1)", val: ttRet ? `${ttRet.d1_pct}%` : (tbRet ? `${tbRet.d1_pct}%` : "-"), sub: `TapTap ${retBaseTxt} · TapDB ${tbRet ? tbRet.d1_pct + "%" : "-"}` },
       { label: "小游戏启动率", val: latestConv ? `${latestConv.values.mini_app_start_rate}%` : "-", sub: `区间均值 ${convSummary.mini_app_start_rate ?? "-"}%` },
       { label: `加载中位数 (${loadEv})`, val: loadMedMs != null ? `${(safeNum(loadMedMs) / 1000).toFixed(1)}s` : "-", sub: loadAvgMs != null ? `均值 ${(safeNum(loadAvgMs) / 1000).toFixed(1)}s · 最快 ${((safeNum(loadMinMs)) / 1000).toFixed(1)}s` : "无数据" },
-      { label: cv.session_label || "单局 / 会话时长", val: `${durSummary.spend_duration_min_avg ?? "-"} 分钟`, sub: sessDur.median != null ? `${sessEv} 中位 ${Math.round(safeNum(sessDur.median))}${sessDur.unit || "s"}` : "无数据" },
+      { label: cv.session_label || "TapTap 日均游戏时长", val: `${durSummary.spend_duration_min_avg ?? "-"} 分钟`, sub: sessDur.median != null ? `${sessEv} 中位 ${Math.round(safeNum(sessDur.median))}${sessDur.unit || "s"}` : "无数据" },
       { label: "TapDB 入库", val: `${bury.totalStore ?? "-"} / ${bury.totalReceive ?? "-"}`, sub: `失败 ${bury.totalStoreFail ?? 0} · 异常 ${bury.totalStoreMistake ?? 0}` }
     ];
     document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
