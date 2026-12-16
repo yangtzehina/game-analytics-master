@@ -1,0 +1,174 @@
+{
+  "game_name": "Your Game Name",
+  "slug": "your-game-slug",
+  "timezone": "Asia/Shanghai",
+  "output_dir": "~/.local/share/game-analytics-master/your-game-slug",
+  "keep_last_n": 30,
+  "code_repo": {
+    "path": "",
+    "ref": "origin/main"
+  },
+  "code_refs": [],
+  "metrics": {
+    "load": {
+      "event": "load_done",
+      "prop": "ms",
+      "unit": "ms",
+      "label": "Load Done"
+    },
+    "session": {
+      "event": "session",
+      "prop": "sec",
+      "unit": "s",
+      "label": "Session"
+    },
+    "build_dimension": "build_id"
+  },
+  "notify": {
+    "webhook_url": "",
+    "grok_bot_target": ""
+  },
+  "tapdb": {
+    "region": "cn",
+    "project_id": 0,
+    "client_id": "",
+    "tracking_start_date": "",
+    "current_build_id": "",
+    "baseline_build_id": "",
+    "custom_events": [
+      "launch",
+      "load_done",
+      "tutorial_start",
+      "tutorial_done",
+      "stage_pass",
+      "stage_skip",
+      "milestone",
+      "purchase",
+      "ad",
+      "session"
+    ],
+    "funnel_events": [
+      "launch",
+      "load_done",
+      "tutorial_done",
+      "purchase"
+    ],
+    "sub_funnels": [
+      {
+        "id": "tutorial",
+        "title": "Tutorial Completion Funnel",
+        "events": [
+          "tutorial_start",
+          "tutorial_done"
+        ]
+      }
+    ],
+    "funnel_window_days": 1,
+    "segment_analysis": {
+      "title": "Level / Tutorial Pass vs Skip",
+      "pass_event": "stage_pass",
+      "skip_event": "stage_skip",
+      "dim_prop": "stage_id",
+      "skip_reason_prop": "skip_reason",
+      "end_event": "",
+      "end_reason_prop": ""
+    },
+    "mode_fail_analysis": {
+      "title": "Special Mode Fail Rate",
+      "done_event": "",
+      "fail_event": "",
+      "reason_prop": ""
+    },
+    "milestone_analysis": {
+      "event": "milestone",
+      "prop": "level",
+      "label_prefix": "Milestone:"
+    },
+    "economy_analysis": {
+      "event": "purchase",
+      "prop": "category",
+      "label_prefix": "Buy:"
+    },
+    "ad_analysis": {
+      "event": "ad",
+      "prop": "placement"
+    },
+    "duration_metrics": [
+      {
+        "event": "load_done",
+        "prop": "ms",
+        "label": "Load Done"
+      },
+      {
+        "event": "session",
+        "prop": "sec",
+        "label": "Session"
+      }
+    ],
+    "build_compare_events": [
+      "launch",
+      "load_done",
+      "tutorial_done",
+      "purchase"
+    ],
+    "labels": {
+      "events": {},
+      "segment_dim": {},
+      "skip_reason": {},
+      "end_reason": {},
+      "mode_fail_reason": {},
+      "economy_kind": {}
+    }
+  },
+  "taptap_cli": {
+    "dev_id": 0,
+    "app_id": 0,
+    "reviews_page_size": 20
+  },
+  "rules": {
+    "today_checkpoints": [
+      {
+        "hour": 12,
+        "metric": "launch",
+        "min_count": 30,
+        "label": "Noon launch floor"
+      },
+      {
+        "hour": 20,
+        "metric": "launch",
+        "min_count": 80,
+        "label": "Evening launch floor"
+      }
+    ],
+    "hourly_drop_metric": "launch",
+    "today_login_drop_vs_7d_pct": 50.0,
+    "today_login_drop_min_hour": 14,
+    "today_login_drop_min_prior_days": 2,
+    "today_login_drop_min_baseline": 20,
+    "store_fail_max": 0,
+    "d1_retention_min_pct": 5.0,
+    "d1_retention_drop_vs_7d_pct": 30.0,
+    "retention_drop_min_baseline_days": 2,
+    "retention_min_new_devices": 30,
+    "start_rate_min_pct": 85.0,
+    "start_rate_min_devices": 30,
+    "brutal_segment_pass_rate_min_pct": 60.0,
+    "brutal_segment_p0_max_pct": 35.0,
+    "brutal_segment_min_sample": 20,
+    "brutal_segment_min_devices": 5,
+    "high_fail_mode_max_pct": 70.0,
+    "high_fail_mode_min_sample": 15,
+    "high_fail_mode_min_devices": 5,
+    "load_median_ms_max": 10000,
+    "load_done_min_sample": 20,
+    "build_regression_pp": 10.0,
+    "build_regression_min_sample": 30,
+    "negative_review_hours": 48,
+    "cooldown_hours_by_severity": {
+      "P0": 6,
+      "P1": 12,
+      "P2": 24
+    },
+    "degradation_retrigger_pct": 20.0
+  }
+}
