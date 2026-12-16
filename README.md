@@ -1,3 +1,5 @@
+[简体中文](README.zh-CN.md) | English
+
 # Game Analytics Master
 
 Zero-server game telemetry analytics and dual-track anomaly detection skill combining **TapDB**, **TapTap Developer CLI (`taptap-cli`)**, **Git code-ref verification**, and **self-contained static HTML reports**.
